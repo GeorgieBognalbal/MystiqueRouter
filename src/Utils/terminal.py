@@ -1,52 +1,9 @@
-import sys
-import time
-import threading
+from rich.console import Console
 
 
-def thinking_bar(stop_event):
-
-    total = 20
-
-    while not stop_event.is_set():
-
-        for i in range(total + 1):
-
-            if stop_event.is_set():
-                break
-
-            bar = "█" * i + "░" * (total - i)
-
-            sys.stdout.write(
-                f"\rMystique is thinking... [{bar}]"
-            )
-            sys.stdout.flush()
-
-            time.sleep(0.04)
-
-        for i in range(total, -1, -1):
-
-            if stop_event.is_set():
-                break
-
-            bar = "█" * i + "░" * (total - i)
-
-            sys.stdout.write(
-                f"\rMystique is thinking... [{bar}]"
-            )
-            sys.stdout.flush()
-
-            time.sleep(0.04)
+_console = Console()
 
 
-def start_thinking():
-
-    stop_event = threading.Event()
-
-    thread = threading.Thread(
-        target=thinking_bar,
-        args=(stop_event,)
-    )
-
-    thread.start()
-
-    return stop_event, thread
+def thinking():
+    """Return a managed Rich status that clears when the request finishes."""
+    return _console.status("Mystique is thinking...", spinner="dots")

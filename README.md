@@ -57,7 +57,7 @@ Mystique stores up to 100 conversation messages as plain text in `src/Memory/tem
 
 ## Providers and routing
 
-Mystique routes requests into chat, coding, analysis, writing, modifying, or formatting categories. It uses Groq for classification when available, then tries the configured providers for that category in order. If classification fails, it uses the chat route. Provider API keys are required only for providers you want to use.
+Mystique routes requests into chat, coding, analysis, writing, modifying, or formatting categories. It uses Groq for classification when available, then tries the configured providers for that category in order. If classification fails, it uses the chat route. A provider that fails is skipped for five minutes before Mystique retries it; this cooldown lasts only while the app is running and resets when Mystique restarts. Provider API keys are required only for providers you want to use.
 
 ## Development
 

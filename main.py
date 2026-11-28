@@ -33,15 +33,11 @@ def main():
             continue
 
         messages.append({"role": "user", "content": prompt})
-        stop_event, thread = terminal.start_thinking()
         try:
-            response = router.ask(messages)
+            with terminal.thinking():
+                response = router.ask(messages)
         except Exception as error:
             response = f"Mystique could not complete the request: {error}"
-        finally:
-            stop_event.set()
-            thread.join()
-            print("\r" + " " * 120 + "\r", end="")
 
         messages.append({"role": "assistant", "content": response})
         responseFormatter.showResponse(response)
