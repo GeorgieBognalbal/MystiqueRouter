@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mystique-assistant"
+version = "1.6.0"
+description = "A multi-provider AI assistant for the terminal"
+requires-python = ">=3.10"
+dependencies = [
+    "openai",
+    "google-genai",
+    "groq",
+    "python-dotenv",
+    "openrouter",
+    "rich",
+]
+
+[project.scripts]
+mystique = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "Commands*"]

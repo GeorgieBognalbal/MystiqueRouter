@@ -1,43 +1,52 @@
+import argparse
+
+import Commands.commandManager as command
 import src.router as router
-from src.Memory import memoryManager as memory
-from src.Utils import responseFormatter
-from src.Utils import terminal
 from rich.prompt import Prompt
 
-messages = memory.loadMemory()
+from src.Memory import memoryManager as memory
+from src.config import configure_api_keys, ensure_first_run_setup
+from src.Utils import responseFormatter, terminal
 
-while True:
 
-    prompt = Prompt.ask(
-    "[bold cyan]You ❯[/bold cyan]"
-)
-    
-    if prompt.lower() == "exit":
-        break
+def main():
+    parser = argparse.ArgumentParser(prog="mystique", description="Multi-provider AI assistant for the terminal")
+    parser.add_argument("--configure", action="store_true", help="add or update provider API keys")
+    args = parser.parse_args()
 
-    messages.append(
-        {
-            "role": "user",
-            "content": prompt,
-        }
-    )
+    if args.configure:
+        configure_api_keys()
+        return
 
-    stop_event, thread = terminal.start_thinking()
+    ensure_first_run_setup()
+    messages = memory.loadMemory()
+    commands = command.CommandHandler(messages, memory)
 
-    response = router.ask(messages)
+    while True:
+        prompt = Prompt.ask("[bold cyan]You ❯[/bold cyan]")
 
-    stop_event.set()
-    thread.join()
+        if prompt.strip().lower() in {"exit", "/exit"}:
+            break
 
-    print("\r" + " " * 120 + "\r", end="")
+        if prompt.startswith("/"):
+            commands.command(prompt)
+            continue
 
-    messages.append(
-        {
-            "role": "assistant",
-            "content": response,
-        }
-    )
+        messages.append({"role": "user", "content": prompt})
+        stop_event, thread = terminal.start_thinking()
+        try:
+            response = router.ask(messages)
+        except Exception as error:
+            response = f"Mystique could not complete the request: {error}"
+        finally:
+            stop_event.set()
+            thread.join()
+            print("\r" + " " * 120 + "\r", end="")
 
-    responseFormatter.showResponse(response)
+        messages.append({"role": "assistant", "content": response})
+        responseFormatter.showResponse(response)
+        memory.saveMemory(messages)
 
-    memory.saveMemory(messages)
+
+if __name__ == "__main__":
+    main()

@@ -1,17 +1,17 @@
-def formatMessages(messages):
+MAX_CONTEXT_MESSAGES = 20
 
-    formatted = ""
 
-    for message in messages:
+def formatMessages(messages, max_messages=MAX_CONTEXT_MESSAGES):
+    """Return recent chat turns in the role/content shape provider APIs expect."""
+    formatted = []
 
-        role = message["role"]
-        content = message["content"]
+    for message in messages[-max_messages:]:
+        if not isinstance(message, dict):
+            continue
 
-        if role == "user":
-            formatted += f"User: {content}\n"
-
-        elif role == "assistant":
-            formatted += f"Assistant: {content}\n"
-
+        role = message.get("role")
+        content = message.get("content")
+        if role in {"user", "assistant"} and isinstance(content, str):
+            formatted.append({"role": role, "content": content})
 
     return formatted
